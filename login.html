@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Study Space</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-left">
+        <div class="brand">STUDY SPACE</div>
+
+        <div class="auth-message">
+            <span class="eyebrow">YOUR PERSONAL STUDY COMPANION</span>
+            <h1>Small steps.<br>Big achievements.</h1>
+            <p>Organise your learning, stay focused and make every study session count.</p>
+        </div>
+
+        <div class="auth-footer">A little progress every day.</div>
+    </div>
+
+    <div class="auth-right">
+
+        <div class="auth-box">
+            <span class="eyebrow">WELCOME BACK</span>
+            <h2>Sign in</h2>
+            <p class="subtext">Continue your learning journey.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label>Username</label>
+                <input type="text" name="username"
+                       placeholder="Enter your username" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit" class="primary-btn">Sign In</button>
+
+            </form>
+
+            <p class="switch-text">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create account</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

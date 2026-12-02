@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Study Space | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">STUDY SPACE</div>
+
+        <div class="sidebar-profile">
+
+            <div class="profile-circle">
+                {{ username[0]|upper }}
+            </div>
+
+            <div>
+                <h3>{{ username }}</h3>
+                <p>Student account</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                Dashboard
+            </a>
+
+            <a href="#add-task" class="nav-link">
+                Add Tasks
+            </a>
+
+            <a href="#tasks" class="nav-link">
+                My Tasks
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <p>Stay consistent.<br>Keep growing.</p>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Log Out
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="top-header">
+
+            <div>
+                <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
+
+                <h1>Good to see you, {{ username }}.</h1>
+
+                <p>Let's make today productive.</p>
+            </div>
+
+            <div class="date-label">
+                STUDY SPACE
+            </div>
+
+        </header>
+
+
+        <!-- RANDOM QUOTE -->
+
+        <section class="quote-card">
+
+            <span class="eyebrow">A THOUGHT FOR TODAY</span>
+
+            <h2>"{{ quote }}"</h2>
+
+            <p>Take a breath. Focus on what matters.</p>
+
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="flash">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>TOTAL TASKS</span>
+                <h2>{{ total_tasks }}</h2>
+                <p>All study tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <span>COMPLETED</span>
+                <h2>{{ completed_count }}</h2>
+                <p>Tasks finished</p>
+            </div>
+
+            <div class="stat-card">
+                <span>PENDING</span>
+                <h2>{{ pending_count }}</h2>
+                <p>Tasks remaining</p>
+            </div>
+
+        </section>
+
+
+        <!-- STUDY TIME -->
+
+        <section class="study-summary">
+
+            <div>
+                <span class="eyebrow">TOTAL STUDY TIME</span>
+
+                <h2 id="totalStudyTime">00h 00m 00s</h2>
+
+                <p>Your accumulated stopwatch time.</p>
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS -->
+
+        <section class="progress-card">
+
+            <div class="progress-heading">
+
+                <div>
+                    <span class="eyebrow">YOUR PROGRESS</span>
+                    <h2>Keep moving forward</h2>
+                </div>
+
+                <h2>{{ progress }}%</h2>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     style="width: {{ progress }}%;">
+                </div>
+
+            </div>
+
+            <p>Every completed task brings you closer to your goals.</p>
+
+        </section>
+
+
+        <!-- ADD TASK -->
+
+        <section class="task-section" id="add-task">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="eyebrow">PLAN YOUR DAY</span>
+                    <h2>Add a new task</h2>
+                </div>
+
+            </div>
+
+
+            <form action="{{ url_for('add_task') }}"
+                  method="POST"
+                  class="task-form">
+
+                <div class="form-group">
+
+                    <label>Subject</label>
+
+                    <input type="text"
+                           name="subject"
+                           placeholder="e.g. Java"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Task description</label>
+
+                    <input type="text"
+                           name="task"
+                           placeholder="What do you need to study?"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Due date</label>
+
+                    <input type="date"
+                           name="due_date">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Study hours</label>
+
+                    <input type="number"
+                           name="study_hours"
+                           min="0.25"
+                           max="24"
+                           step="0.25"
+                           value="1"
+                           required>
+
+                </div>
+
+
+                <button type="submit" class="primary-btn add-btn">
+                    + Add Task
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- TASK LIST -->
+
+        <section class="task-section" id="tasks">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="eyebrow">YOUR SCHEDULE</span>
+                    <h2>My study tasks</h2>
+                </div>
+
+                <span class="task-count">
+                    {{ total_tasks }} tasks
+                </span>
+
+            </div>
+
+
+            {% if tasks %}
+
+                <div class="task-list">
+
+                    {% for task in tasks %}
+
+                        <div class="task-card
+                            {% if task['completed'] %}completed{% endif %}">
+
+                            <div class="task-info">
+
+                                <span class="subject-tag">
+                                    {{ task['subject'] }}
+                                </span>
+
+                                <h3>{{ task['task'] }}</h3>
+
+                                <p>
+                                    {% if task['due_date'] %}
+                                        Due: {{ task['due_date'] }}
+                                    {% else %}
+                                        No due date
+                                    {% endif %}
+                                </p>
+
+                                <p class="planned-hours">
+                                    Planned study time:
+                                    {{ task['study_hours'] }} hours
+                                </p>
+
+                                {% if task['completed'] %}
+
+                                    <span class="status completed-status">
+                                        Completed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status pending-status">
+                                        Pending
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- STOPWATCH -->
+
+                            <div class="timer-box"
+                                 data-task-id="{{ task['id'] }}"
+                                 data-saved="{{ task['time_spent_seconds'] or 0 }}">
+
+                                <span class="timer-label">
+                                    STUDY STOPWATCH
+                                </span>
+
+                                <div class="timer-display">
+                                    00:00:00
+                                </div>
+
+                                <div class="timer-buttons">
+
+                                    {% if not task['completed'] %}
+
+                                        <button type="button"
+                                                class="timer-start">
+                                            Start
+                                        </button>
+
+                                        <button type="button"
+                                                class="timer-pause"
+                                                disabled>
+                                            Pause
+                                        </button>
+
+                                    {% endif %}
+
+                                    <button type="button"
+                                            class="timer-reset">
+                                        Reset
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- TASK ACTIONS -->
+
+                            <div class="task-actions">
+
+                                {% if not task['completed'] %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('complete_task', task_id=task['id']) }}">
+
+                                        <button type="submit"
+                                                class="complete-btn">
+                                            Complete
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_task', task_id=task['id']) }}"
+                                      onsubmit="return confirm('Delete this task?');">
+
+                                    <button type="submit"
+                                            class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h3>No tasks added yet.</h3>
+
+                    <p>Start by adding your first study task.</p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <footer class="main-footer">
+            Study Space · Make every study session count.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- STOPWATCH JAVASCRIPT -->
+
+<script>
+
+const timerBoxes = document.querySelectorAll(".timer-box");
+
+function formatTime(seconds) {
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    return (
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(secs).padStart(2, "0")
+    );
+}
+
+
+async function saveSeconds(taskId, seconds) {
+
+    if (seconds <= 0) return;
+
+    try {
+
+        const response = await fetch(`/timer/${taskId}`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                seconds: seconds
+            })
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not save timer.");
+        }
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Timer time could not be saved. Please check your connection.");
+
+    }
+
+}
+
+
+timerBoxes.forEach(box => {
+
+    const taskId = box.dataset.taskId;
+
+    let elapsed = Number(box.dataset.saved) || 0;
+    let unsaved = 0;
+    let interval = null;
+
+    const display = box.querySelector(".timer-display");
+
+    const startButton = box.querySelector(".timer-start");
+    const pauseButton = box.querySelector(".timer-pause");
+    const resetButton = box.querySelector(".timer-reset");
+
+    display.textContent = formatTime(elapsed);
+
+
+    function updateDisplay() {
+
+        display.textContent = formatTime(elapsed);
+
+    }
+
+
+    async function savePendingTime() {
+
+        if (unsaved <= 0) return;
+
+        const amount = unsaved;
+
+        unsaved = 0;
+
+        await saveSeconds(taskId, amount);
+
+        updateTotalStudyTime(amount);
+
+    }
+
+
+    function startTimer() {
+
+        if (interval !== null) return;
+
+        interval = setInterval(() => {
+
+            elapsed++;
+            unsaved++;
+
+            updateDisplay();
+
+            if (unsaved >= 10) {
+                savePendingTime();
+            }
+
+        }, 1000);
+
+        if (startButton) startButton.disabled = true;
+        if (pauseButton) pauseButton.disabled = false;
+
+    }
+
+
+    async function pauseTimer() {
+
+        clearInterval(interval);
+        interval = null;
+
+        if (startButton) startButton.disabled = false;
+        if (pauseButton) pauseButton.disabled = true;
+
+        await savePendingTime();
+
+    }
+
+
+    async function resetTimer() {
+
+        const wasRunning = interval !== null;
+
+        if (wasRunning) {
+            clearInterval(interval);
+            interval = null;
+        }
+
+        const hadUnsaved = unsaved;
+        unsaved = 0;
+
+        try {
+
+            const response = await fetch(`/timer/reset/${taskId}`, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Reset failed");
+            }
+
+            elapsed = 0;
+            updateDisplay();
+
+            updateTotalStudyTime(-(elapsed + hadUnsaved));
+
+            if (startButton) startButton.disabled = false;
+            if (pauseButton) pauseButton.disabled = true;
+
+        } catch (error) {
+
+            alert("Could not reset the stopwatch. Please try again.");
+
+        }
+
+    }
+
+
+    if (startButton) {
+        startButton.addEventListener("click", startTimer);
+    }
+
+    if (pauseButton) {
+        pauseButton.addEventListener("click", pauseTimer);
+    }
+
+    resetButton.addEventListener("click", resetTimer);
+
+
+    // Save any remaining time when leaving the page.
+
+    window.addEventListener("pagehide", () => {
+
+        if (unsaved > 0) {
+
+            const amount = unsaved;
+
+            const data = new Blob(
+                [JSON.stringify({seconds: amount})],
+                {type: "application/json"}
+            );
+
+            navigator.sendBeacon(`/timer/${taskId}`, data);
+
+            unsaved = 0;
+
+        }
+
+    });
+
+});
+
+
+// Overall study time display
+
+let totalStudySeconds = {{ total_study_seconds }};
+
+function updateTotalStudyTime(change = 0) {
+
+    totalStudySeconds = Math.max(0, totalStudySeconds + change);
+
+    const hours = Math.floor(totalStudySeconds / 3600);
+    const minutes = Math.floor((totalStudySeconds % 3600) / 60);
+    const seconds = totalStudySeconds % 60;
+
+    document.getElementById("totalStudyTime").textContent =
+        `${String(hours).padStart(2, "0")}h ` +
+        `${String(minutes).padStart(2, "0")}m ` +
+        `${String(seconds).padStart(2, "0")}s`;
+
+}
+
+updateTotalStudyTime();
+
+</script>
+
+</body>
+</html>

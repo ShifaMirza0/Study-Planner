@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Study Space</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-left">
+        <div class="brand">STUDY SPACE</div>
+
+        <div class="auth-message">
+            <span class="eyebrow">A FRESH START</span>
+            <h1>Make time<br>for what matters.</h1>
+            <p>Create your personal space to plan tasks and track your study progress.</p>
+        </div>
+
+        <div class="auth-footer">Your goals, your pace.</div>
+    </div>
+
+    <div class="auth-right">
+
+        <div class="auth-box">
+            <span class="eyebrow">GET STARTED</span>
+            <h2>Create account</h2>
+            <p class="subtext">Set up your personal study space.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <label>Username</label>
+                <input type="text" name="username"
+                       placeholder="Choose a username" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Create a password" required>
+
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password"
+                       placeholder="Enter password again" required>
+
+                <button type="submit" class="primary-btn">Create Account</button>
+
+            </form>
+
+            <p class="switch-text">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign in</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
